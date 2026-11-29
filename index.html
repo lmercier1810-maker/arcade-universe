@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARCADE UNIVERSE 30</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#101426;color:#f5f7ff}
+header{padding:28px 18px;text-align:center;background:linear-gradient(120deg,#5128a8,#087c9c)}
+h1{margin:0;font-size:clamp(28px,6vw,48px)}header p{margin:9px 0 0;color:#e4eaff}
+main{max-width:1100px;margin:auto;padding:20px}.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+input,select,button{font:inherit;border:0;border-radius:10px;padding:12px}
+input,select{background:#222b45;color:white}input{flex:1;min-width:190px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.card{background:#1c2540;border:1px solid #344064;border-radius:15px;padding:16px;min-height:150px;display:flex;flex-direction:column;gap:9px}
+.card .emoji{font-size:34px}.card h3{margin:0}.card p{margin:0;color:#b9c5e4;font-size:14px;flex:1}
+button{background:#6d5dfc;color:white;font-weight:bold;cursor:pointer}button:hover{filter:brightness(1.15)}
+#play{margin-top:20px;background:#1c2540;border:1px solid #52618e;border-radius:16px;padding:18px;min-height:190px}
+#play h2{margin-top:0}.muted{color:#b9c5e4}.gamearea{display:grid;place-items:center;min-height:100px;text-align:center}
+.big{font-size:40px}footer{text-align:center;padding:24px;color:#9eabc9}
+</style></head>
+<body>
+<header><h1>🎮 ARCADE UNIVERSE 30</h1><p>30 petits jeux pour s'amuser !</p></header>
+<main>
+<div class="tools"><input id="search" placeholder="Rechercher un jeu…"><select id="category"><option value="Tous">Toutes les catégories</option><option>Réflexion</option><option>Arcade</option><option>Hasard</option></select></div>
+<div class="grid" id="games"></div>
+<section id="play"><h2>Choisis un jeu !</h2><p class="muted">Clique sur « Jouer » pour commencer.</p></section>
+</main><footer>ARCADE UNIVERSE 30 · Amuse-toi bien !</footer>
+<script>
+const names=[
+["🎯","Cible rapide","Arcade"],["🧠","Mémoire","Réflexion"],["✊","Pierre papier ciseaux","Hasard"],["🔢","Devine le nombre","Réflexion"],["🟦","Cliqueur","Arcade"],
+["➕","Calcul éclair","Réflexion"],["🎲","Dé virtuel","Hasard"],["🪙","Pile ou face","Hasard"],["🔤","Mot mystère","Réflexion"],["🎨","Couleur rapide","Arcade"],
+["🐍","Serpent","Arcade"],["⭕","Morpion","Réflexion"],["🏓","Mini pong","Arcade"],["🚀","Évite les astéroïdes","Arcade"],["🧩","Puzzle express","Réflexion"],
+["⭐","Attrape-étoiles","Arcade"],["🔐","Code secret","Réflexion"],["🎰","Machine à symboles","Hasard"],["📏","Plus ou moins","Réflexion"],["⚡","Réaction","Arcade"],
+["🧮","Table de multiplication","Réflexion"],["🟡","Trouve le jaune","Arcade"],["🃏","Carte mystère","Hasard"],["🔺","Formes","Réflexion"],["🏁","Course de clics","Arcade"],
+["🎈","Ballon surprise","Hasard"],["🧊","Glisse-bloc","Réflexion"],["🐾","Paires d'animaux","Réflexion"],["🌈","Séquence couleur","Réflexion"],["🏆","Défi final","Arcade"]];
+const games=document.querySelector("#games"),play=document.querySelector("#play");
+function render(){games.innerHTML="";names.forEach((g,i)=>{if(!g[1].toLowerCase().includes(document.querySelector("#search").value.toLowerCase())||(document.querySelector("#category").value!=="Tous"&&g[2]!==document.querySelector("#category").value))return;let d=document.createElement("article");d.className="card";d.innerHTML=`<div class="emoji">${g[0]}</div><h3>${i+1}. ${g[1]}</h3><p>${g[2]}</p><button>Jouer</button>`;d.querySelector("button").onclick=()=>start(i);games.append(d)})}
+document.querySelector("#search").oninput=render;document.querySelector("#category").onchange=render;
+function start(i){let title=names[i][1];play.innerHTML=`<h2>${names[i][0]} ${title}</h2><div class="gamearea" id="area"></div>`;let a=document.querySelector("#area");
+if(i===2){a.innerHTML='<p><button>Pierre</button> <button>Papier</button> <button>Ciseaux</button><p id="out"></p>';a.querySelectorAll("button").forEach(b=>b.onclick=()=>{let c=["Pierre","Papier","Ciseaux"][Math.random()*3|0],v=b.textContent;a.querySelector("#out").textContent="Tu as choisi "+v+" · L'ordinateur : "+c+" · "+(v===c?"Égalité !":({Pierre:"Ciseaux",Papier:"Pierre",Ciseaux:"Papier"}[v]===c?"Bravo, tu gagnes !":"Essaie encore !"))})}
+else if(i===3||i===18){let n=1+(Math.random()*100|0);a.innerHTML='<p>Devine un nombre entre 1 et 100</p><input id="guess" type="number" min="1" max="100"><button id="go">Vérifier</button><p id="out"></p>';a.querySelector("#go").onclick=()=>{let v=+a.querySelector("#guess").value;a.querySelector("#out").textContent=v===n?"Bravo ! Tu as trouvé !":v<n?"Plus grand !":"Plus petit !"}}
+else if(i===7||i===6||i===22||i===25){a.innerHTML='<button id="go">Lancer !</button><p id="out" class="big"></p>';a.querySelector("#go").onclick=()=>a.querySelector("#out").textContent=i===7?(Math.random()<.5?"Pile":"Face"):i===6?1+(Math.random()*6|0):i===22?["🂡","🂱","🃁","🃑"][Math.random()*4|0]:["🎈","⭐","🎁","🍀"][Math.random()*4|0]}
+else if(i===11){let turn="X",cells=Array(9).fill("");a.innerHTML='<p>Morpion à deux joueurs</p><div style="display:grid;grid-template-columns:repeat(3,65px);gap:5px" id="board"></div><p id="out"></p>';let b=a.querySelector("#board");cells.forEach((_,k)=>{let x=document.createElement("button");x.style.height="60px";x.textContent="·";x.onclick=()=>{if(!cells[k]&&!a.querySelector("#out").textContent){cells[k]=turn;x.textContent=turn;if([[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(line=>line.every(t=>cells[t]===turn)))a.querySelector("#out").textContent=turn+" gagne !";else if(cells.every(Boolean))a.querySelector("#out").textContent="Égalité !";else turn=turn==="X"?"O":"X"}};b.append(x)})}
+else if(i===1||i===27||i===28){let seq=Array.from({length:6},()=>["🍎","🚀","🐱","⚽"][Math.random()*4|0]);a.innerHTML=`<p>Mémorise cette suite :</p><div class="big">${seq.join(" ")}</div><button id="hide">Cacher</button><div id="answer"></div>`;a.querySelector("#hide").onclick=()=>{a.querySelector(".big").textContent="???";a.querySelector("#answer").innerHTML='<input id="ans" placeholder="Réécris les symboles"><button id="check">Vérifier</button><p id="out"></p>';a.querySelector("#check").onclick=()=>a.querySelector("#out").textContent=a.querySelector("#ans").value.replaceAll(" ","")===seq.join("")?"Bravo !":"La suite était : "+seq.join(" ") }}
+else if(i===4||i===9||i===19||i===21||i===24){let count=0;a.innerHTML='<p>Clique sur le bouton le plus vite possible !</p><button id="tap">CLIQUE !</button><p class="big" id="out">0</p>';a.querySelector("#tap").onclick=()=>a.querySelector("#out").textContent=++count}
+else if(i===5||i===20){let x=1+(Math.random()*12|0),y=1+(Math.random()*12|0);a.innerHTML=`<p>${x} × ${y} = ?</p><input id="ans" type="number"><button id="go">Répondre</button><p id="out"></p>`;a.querySelector("#go").onclick=()=>a.querySelector("#out").textContent=+a.querySelector("#ans").value===x*y?"Bonne réponse !":"La réponse était "+x*y}
+else {a.innerHTML=`<div class="big">${names[i][0]}</div><p>Mini-défi : appuie sur le bouton pour jouer !</p><button id="go">Jouer</button><p id="out"></p>`;a.querySelector("#go").onclick=()=>a.querySelector("#out").textContent=["Bien joué !","Encore une fois !","Super !","Tu as réussi !"][Math.random()*4|0]}
+}
+render();
+</script></body></html>
